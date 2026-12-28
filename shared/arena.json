@@ -1,0 +1,39 @@
+{
+  "maxPerTeam": 8,
+  "scoreToWin": 3,
+  "matchSeconds": 300,
+  "countdownSeconds": 3,
+  "rematchSeconds": 15,
+  "minPlayers": 2,
+  "botTeamSize": 3,
+  "room": { "halfW": 20, "halfD": 11 },
+  "player": {
+    "speed": 5.5,
+    "radius": 0.5,
+    "dashMultiplier": 2.4,
+    "dashMs": 220,
+    "dashCooldownMs": 1500,
+    "jumpMs": 650,
+    "jumpCooldownMs": 1000
+  },
+  "home": { "x": 16, "radius": 4 },
+  "flag": { "pickupRadius": 1.1, "returnMs": 10000 },
+  "net": { "range": 14, "speed": 22, "hitRadius": 0.7, "holdMs": 2000, "fastHoldMs": 1000, "struggleTaps": 6, "max": 1 },
+  "banana": {
+    "max": 2,
+    "range": 12,
+    "minRange": 2,
+    "speed": 14,
+    "hitRadius": 0.9,
+    "peelMs": 20000,
+    "peelRadius": 0.7,
+    "ownerGraceMs": 1200,
+    "throwCooldownMs": 500,
+    "slipMs": 1200,
+    "slipSlide": 2,
+    "dropBehind": 1.3
+  },
+  "crates": { "radius": 1.1, "cooldownMs": 15000, "nets": 1, "bananas": 1, "spots": [[0, 0], [-9, -8], [-9, 8], [9, -8], [9, 8]] },
+  "pillars": { "radius": 1, "spots": [[-5, -4], [-5, 4], [5, -4], [5, 4]] },
+  "pits": { "radius": 1.25, "fallMs": 1500, "spots": [[-10, 0], [10, 0], [0, -6], [0, 6]] }
+}

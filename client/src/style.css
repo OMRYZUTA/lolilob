@@ -1,0 +1,217 @@
+:root { --ink: #2b2140; --sun: #ffb84d; --coral: #ff6b6b; --sea: #2ec4b6; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #bfe6ff; }
+body { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+.card { position: fixed; inset: 0; margin: auto; width: min(92vw, 380px); height: fit-content; padding: 24px; border-radius: 20px; background: rgba(255,255,255,.94); box-shadow: 0 20px 60px rgba(43,33,64,.35); -webkit-user-select: auto; user-select: auto; }
+.card[hidden] { display: none; }
+.card h1 { margin: 0 0 4px; font-size: 28px; background: linear-gradient(90deg, var(--coral), var(--sun), var(--sea)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.card p { margin: 0 0 16px; color: #5b5075; }
+.card label, .card legend { display: block; font-weight: 600; font-size: 14px; margin: 0 0 6px; padding: 0; }
+.card input { width: 100%; padding: 12px 14px; font-size: 16px; border: 2px solid #e3dcf2; border-radius: 12px; margin-bottom: 14px; }
+.card input:focus { outline: none; border-color: var(--sea); }
+.card fieldset { border: 0; margin: 0 0 18px; padding: 0; }
+/* All eight colours on one row, even in a narrow phone card. */
+#swatches { display: grid; grid-template-columns: repeat(8, minmax(0, 36px)); gap: 6px; }
+#swatches button { width: 100%; aspect-ratio: 1; border-radius: 50%; border: 3px solid transparent; padding: 0; cursor: pointer; }
+#swatches button[aria-pressed="true"] { border-color: var(--ink); transform: scale(1.12); }
+/* The robot preview sits beside the hair style buttons. */
+#look { display: grid; grid-template-columns: 96px 1fr; gap: 0 12px; align-items: center; }
+#preview { width: 96px; height: 120px; border-radius: 14px; background: linear-gradient(#e9f6ff, #fff3e0); }
+#hairs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+#hairs button { padding: 6px 4px; font: 600 13px system-ui, -apple-system, sans-serif; color: var(--ink); background: #f4f0fb; border: 2px solid transparent; border-radius: 10px; cursor: pointer; }
+#hairs button[aria-pressed="true"] { border-color: var(--ink); background: #fff; }
+.card button[type="submit"] { width: 100%; padding: 14px; font-size: 17px; font-weight: 700; color: #fff; border: 0; border-radius: 14px; cursor: pointer; background: linear-gradient(90deg, var(--coral), #ff9f4a); }
+.card #makeLink { width: 100%; margin-top: 8px; padding: 10px; font: 600 14px system-ui, -apple-system, sans-serif; color: var(--ink); border: 1px solid #d8cfe9; border-radius: 12px; background: #fff; cursor: pointer; }
+
+#hud { position: fixed; inset: 0; pointer-events: none; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+#hud[hidden], #stick[hidden], #status[hidden] { display: none; }
+#roster { overflow-y: auto; max-height: min(40vh, 320px); pointer-events: auto; position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); max-width: 46vw; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.88); font-size: 13px; line-height: 1.5; box-shadow: 0 4px 16px rgba(43,33,64,.2); }
+#roster b { display: block; margin-bottom: 2px; }
+#roster span { display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#roster i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+#hint { position: absolute; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 8px 14px; border-radius: 999px; background: rgba(43,33,64,.78); color: #fff; font-size: 13px; text-align: center; max-width: 90vw; }
+/* Above the stick and Wave button and clear of the top corners, where the hint and roster sit on a phone. */
+#status { position: absolute; bottom: 200px; left: 50%; transform: translateX(-50%); max-width: min(80vw, 420px); text-align: center; padding: 8px 14px; border-radius: 14px; background: var(--coral); color: #fff; font-weight: 600; font-size: 14px; }
+
+#stick { position: fixed; left: max(24px, env(safe-area-inset-left)); bottom: max(56px, calc(env(safe-area-inset-bottom) + 40px)); width: 132px; height: 132px; border-radius: 50%; background: rgba(255,255,255,.35); border: 2px solid rgba(255,255,255,.8); touch-action: none; }
+#knob { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: rgba(255,255,255,.92); box-shadow: 0 3px 10px rgba(43,33,64,.35); }
+
+#hud.coarse #hint { left: max(12px, env(safe-area-inset-left)); top: max(12px, env(safe-area-inset-top)); bottom: auto; transform: none; max-width: 46vw; border-radius: 14px; text-align: left; }
+.card small { display: block; margin-top: 12px; font-size: 11px; line-height: 1.4; color: #6f6590; }
+#fps { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); padding: 4px 8px; border-radius: 8px; background: rgba(43,33,64,.6); color: #fff; font: 12px ui-monospace, monospace; }
+/* Wave hello and Jump: above the frame-rate counter on a Mac, beside the thumb on a phone. */
+#actions { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: max(50px, calc(env(safe-area-inset-bottom) + 36px)); display: flex; gap: 10px; }
+#actions[hidden] { display: none; }
+#actions button { pointer-events: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 78px; height: 78px; padding: 0 6px; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); color: #fff; font: 700 15px/1.1 system-ui, -apple-system, sans-serif; box-shadow: 0 4px 14px rgba(43,33,64,.3); cursor: pointer; touch-action: manipulation; }
+#actions button:active { transform: scale(.94); }
+#actions kbd { font: 600 11px ui-monospace, monospace; opacity: .85; }
+#wave { background: rgba(255,107,107,.9); }
+#jump { background: rgba(46,196,182,.92); }
+#dance, .dance { background: linear-gradient(135deg, rgba(168,85,247,.95), rgba(255,79,163,.95)); }
+/* On a phone Dance sits above Jump so the row stays clear of the stick. */
+#hud.coarse #actions { right: max(24px, env(safe-area-inset-right)); bottom: max(56px, calc(env(safe-area-inset-bottom) + 40px)); gap: 14px; display: grid; grid-template-columns: 84px 84px; grid-template-areas: ". dance" "wave jump"; }
+#hud.coarse #wave { grid-area: wave; }
+#hud.coarse #jump { grid-area: jump; }
+#hud.coarse #dance { grid-area: dance; }
+#hud.coarse #actions[hidden] { display: none; }
+#hud.coarse #actions button { width: 84px; height: 84px; font-size: 16px; }
+#hud.coarse #actions kbd { display: none; }
+#fps:empty { display: none; }
+
+/* Flags arena HUD */
+#arena-hud { position: fixed; inset: 0; pointer-events: none; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); font-weight: 700; }
+#arena-hud[hidden], .arena-over[hidden], #arena-over[hidden] { display: none; }
+.arena-top { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.arena-score { display: flex; gap: 8px; }
+.arena-team { padding: 6px 16px; border-radius: 999px; color: #fff; font-size: 20px; box-shadow: 0 3px 10px rgba(43,33,64,.3); }
+.arena-team.blue { background: #2f7bff; }
+.arena-team.orange { background: #ff8a1f; }
+.arena-clock { padding: 2px 12px; border-radius: 999px; background: rgba(43,33,64,.75); color: #fff; font: 700 15px ui-monospace, monospace; }
+.arena-clock:empty { display: none; }
+#arena-banner { position: absolute; top: 76px; left: 50%; transform: translateX(-50%); max-width: min(90vw, 560px); padding: 6px 14px; border-radius: 14px; background: rgba(43,33,64,.8); color: #fff; font-size: 14px; text-align: center; }
+#arena-banner:empty { display: none; }
+#arena-ammo { position: absolute; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 8px 14px; border-radius: 999px; background: rgba(43,33,64,.8); color: #fff; font-size: 14px; white-space: nowrap; }
+#arena-keys { position: absolute; left: 50%; bottom: max(54px, calc(env(safe-area-inset-bottom) + 42px)); transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 6px; max-width: 94vw; padding: 6px 12px; border-radius: 14px; background: rgba(255,255,255,.88); color: #2b2140; font-size: 13px; font-weight: 600; white-space: nowrap; box-shadow: 0 3px 12px rgba(43,33,64,.2); }
+#arena-keys[hidden] { display: none; }
+#arena-keys b { margin-left: 8px; color: #6c5ce7; }
+#arena-keys b:first-child { margin-left: 0; }
+#arena-keys kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 6px; border: 1px solid #c9c0e0; border-bottom-width: 2px; background: #fff; font: 700 12px ui-monospace, monospace; text-align: center; }
+.arena-cheer { position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%) scale(.6); opacity: 0; font-size: clamp(40px, 9vw, 96px); font-weight: 900; color: #fff; text-shadow: 0 6px 0 rgba(43,33,64,.35), 0 10px 30px rgba(43,33,64,.5); white-space: nowrap; pointer-events: none; transition: opacity .25s, transform .35s cubic-bezier(.2,1.6,.4,1); }
+.arena-cheer.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.arena-cheer.blue { color: #8fbaff; }
+.arena-cheer.orange { color: #ffc27a; }
+#arena-big { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 140px; color: #fff; text-shadow: 0 6px 24px rgba(43,33,64,.6); }
+#arena-over { position: absolute; inset: 0; margin: auto; width: min(88vw, 380px); height: fit-content; padding: 20px 24px; border-radius: 20px; background: rgba(255,255,255,.95); box-shadow: 0 20px 60px rgba(43,33,64,.35); text-align: center; }
+#arena-over h2 { margin: 0 0 8px; font-size: 30px; }
+#arena-over ul { list-style: none; margin: 0 0 8px; padding: 0; text-align: left; }
+#arena-over li { padding: 4px 0; font-size: 15px; }
+#arena-over p { margin: 0; color: #5b5075; font-size: 14px; }
+#arena-leave { pointer-events: auto; position: absolute; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); padding: 8px 12px; border-radius: 12px; border: 0; background: rgba(43,33,64,.75); color: #fff; font: 600 13px system-ui, sans-serif; touch-action: manipulation; }
+#arena-leave.holding { background: var(--coral); }
+.arena-pad { position: absolute; right: max(20px, env(safe-area-inset-right)); bottom: max(30px, calc(env(safe-area-inset-bottom) + 20px)); width: 230px; height: 232px; pointer-events: none; }
+.arena-throw { pointer-events: auto; position: absolute; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); color: #fff; font-weight: 800; font-size: 16px; touch-action: none; }
+#arena-net { right: 0; bottom: 56px; width: 92px; height: 92px; background: rgba(46,196,182,.9); }
+#arena-net.off { background: rgba(120,120,140,.7); }
+#arena-banana { right: 100px; bottom: 0; width: 84px; height: 84px; background: rgba(255,184,77,.95); color: var(--ink); }
+#arena-dash { right: 100px; bottom: 100px; width: 66px; height: 66px; background: rgba(108,92,231,.9); font-size: 14px; }
+#arena-jump { right: 0; bottom: 160px; width: 72px; height: 72px; background: rgba(255,107,107,.92); font-size: 15px; }
+#arena-banana.off { background: rgba(120,120,140,.7); color: #fff; }
+#hud.arena-on #stick { display: block; }
+/* Dance in the arena and inside a photo room: bottom right on a Mac, above the throw pad on a phone. */
+#arena-dance, #roomDance { pointer-events: auto; position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: max(50px, calc(env(safe-area-inset-bottom) + 36px)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 78px; height: 78px; padding: 0 6px; border-radius: 50%; border: 2px solid rgba(255,255,255,.85); color: #fff; font: 700 15px/1.1 system-ui, -apple-system, sans-serif; box-shadow: 0 4px 14px rgba(43,33,64,.3); cursor: pointer; touch-action: manipulation; }
+#arena-dance:active, #roomDance:active { transform: scale(.94); }
+#arena-dance kbd, #roomDance kbd { font: 600 11px ui-monospace, monospace; opacity: .85; }
+#room.coarse #roomDance { right: max(24px, env(safe-area-inset-right)); bottom: max(90px, calc(env(safe-area-inset-bottom) + 76px)); width: 84px; height: 84px; font-size: 16px; }
+#room.coarse #roomDance kbd { display: none; }
+/* On a phone Dance sits above Dash, beside Jump, inside the throw pad's corner. */
+#arena-hud.coarse #arena-dance { right: max(124px, calc(env(safe-area-inset-right) + 104px)); bottom: max(206px, calc(env(safe-area-inset-bottom) + 196px)); width: 66px; height: 66px; font-size: 14px; }
+
+#enter { pointer-events: auto; position: absolute; left: 50%; bottom: max(96px, calc(env(safe-area-inset-bottom) + 82px)); transform: translateX(-50%); min-height: 48px; padding: 0 22px; border-radius: 999px; border: 2px solid rgba(255,255,255,.9); background: var(--coral); color: #fff; font-weight: 700; font-size: 16px; box-shadow: 0 4px 16px rgba(43,33,64,.35); touch-action: manipulation; }
+#enter[hidden], #room[hidden] { display: none; }
+#hud.coarse #enter { bottom: auto; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); transform: none; max-width: 52vw; }
+#hud.coarse.at-window #hint { visibility: hidden; }
+#room { position: fixed; inset: 0; pointer-events: none; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+#roomTitle { position: absolute; left: 50%; top: max(12px, env(safe-area-inset-top)); transform: translateX(-50%); padding: 8px 16px; border-radius: 999px; background: rgba(43,33,64,.78); color: #fff; font-weight: 700; font-size: 16px; white-space: nowrap; }
+#roomCredit { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); max-width: 55vw; padding: 4px 10px; border-radius: 8px; background: rgba(43,33,64,.6); color: #fff; font-size: 11px; line-height: 1.4; }
+#roomHint { position: absolute; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 6px 12px; border-radius: 999px; background: rgba(43,33,64,.7); color: #fff; font-size: 12px; text-align: center; max-width: 90vw; }
+#room.coarse #roomHint { bottom: max(48px, calc(env(safe-area-inset-bottom) + 34px)); }
+#room.coarse #roomCredit { bottom: max(14px, env(safe-area-inset-bottom)); max-width: 90vw; }
+#exit { pointer-events: auto; position: absolute; right: max(12px, env(safe-area-inset-right)); top: max(12px, env(safe-area-inset-top)); min-height: 48px; min-width: 48px; padding: 0 20px; border-radius: 999px; border: 2px solid rgba(255,255,255,.9); background: var(--coral); color: #fff; font-weight: 700; font-size: 16px; box-shadow: 0 4px 16px rgba(43,33,64,.35); touch-action: manipulation; }
+@media (max-width: 520px) { #roomTitle { left: max(12px, env(safe-area-inset-left)); transform: none; } }
+
+/* Rooftop pill, and the famous-site names inside a city room */
+#placePill { position: absolute; left: max(12px, env(safe-area-inset-left)); top: max(12px, env(safe-area-inset-top)); padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.9); color: #2b2140; font-weight: 800; font-size: 14px; box-shadow: 0 4px 16px rgba(43,33,64,.2); }
+#placePill[hidden] { display: none; }
+#hud.coarse #placePill { top: auto; bottom: max(14px, env(safe-area-inset-bottom)); }
+#roomSites { position: absolute; left: 50%; bottom: max(52px, calc(env(safe-area-inset-bottom) + 40px)); transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: max-content; max-width: 92vw; }
+#roomSites button { pointer-events: auto; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 2px solid rgba(255,255,255,.9); background: rgba(31,138,112,.92); color: #fff; font: 700 14px system-ui, -apple-system, sans-serif; box-shadow: 0 3px 12px rgba(43,33,64,.3); cursor: pointer; touch-action: manipulation; }
+#roomSites button:active { transform: scale(.95); }
+#room.coarse #roomSites { bottom: max(92px, calc(env(safe-area-inset-bottom) + 78px)); }
+/* Water-slide ride into a city: a caption while sliding and a white splash as the room opens */
+#ride { position: fixed; left: 50%; bottom: max(24px, calc(env(safe-area-inset-bottom) + 12px)); transform: translateX(-50%); padding: 10px 20px; border-radius: 999px; background: rgba(43,33,64,.82); color: #fff; font-weight: 800; font-size: 18px; white-space: nowrap; pointer-events: none; }
+#ride[hidden] { display: none; }
+#splash { position: fixed; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 60%, #ffffff 0%, #e6fbff 45%, rgba(120,220,255,.85) 100%); }
+#splash.show { animation: splash 0.9s ease-out forwards; }
+@keyframes splash { 0% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #splash.show { animation-duration: 0.3s; } }
+#toast { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); max-width: min(86vw, 460px); padding: 12px 20px; border-radius: 18px; background: #ff9f1c; color: #2b2140; font-weight: 800; font-size: 18px; text-align: center; box-shadow: 0 8px 24px rgba(43,33,64,.35); pointer-events: none; }
+#toast[hidden] { display: none; }
+#down { pointer-events: auto; position: absolute; left: 50%; bottom: max(64px, calc(env(safe-area-inset-bottom) + 50px)); transform: translateX(-50%); min-height: 48px; padding: 0 22px; border-radius: 999px; border: 2px solid rgba(255,255,255,.9); background: var(--coral); color: #fff; font-weight: 700; font-size: 16px; touch-action: manipulation; }
+#down[hidden] { display: none; }
+#hud.coarse #down { bottom: auto; top: max(76px, calc(env(safe-area-inset-top) + 64px)); left: max(12px, env(safe-area-inset-left)); transform: none; }
+
+/* Mic and Sound sit above Wave and Jump. The mic is off until tapped; it glows while its player talks. */
+#voice { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: max(136px, calc(env(safe-area-inset-bottom) + 122px)); display: flex; gap: 8px; }
+#voice[hidden] { display: none; }
+#voice button { pointer-events: auto; display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 2px solid rgba(255,255,255,.85); background: rgba(43,33,64,.78); color: #fff; font: 700 14px/1 system-ui, -apple-system, sans-serif; cursor: pointer; touch-action: manipulation; }
+#voice button:disabled { opacity: .5; cursor: default; }
+#voice kbd { font: 600 11px ui-monospace, monospace; opacity: .85; }
+#mic[aria-pressed="true"] { background: var(--sea); }
+#mic.talking { box-shadow: 0 0 0 4px rgba(46,196,182,.55), 0 0 18px rgba(46,196,182,.9); }
+#sound[aria-pressed="false"] { background: rgba(255,107,107,.9); }
+/* On a phone Dance takes the spot above Jump, so Mic and Sound stack in the spot above Wave. */
+#hud.coarse #voice { right: calc(max(24px, env(safe-area-inset-right)) + 92px); bottom: max(158px, calc(env(safe-area-inset-bottom) + 142px)); flex-direction: column; gap: 8px; }
+#hud.coarse #voice button { width: 96px; justify-content: center; padding: 8px 6px; }
+#hud.coarse #voice kbd { display: none; }
+#roster span.talking i { box-shadow: 0 0 0 3px rgba(46,196,182,.7); }
+/* Party room */
+#use { pointer-events: auto; position: absolute; left: 50%; bottom: max(76px, calc(env(safe-area-inset-bottom) + 62px)); transform: translateX(-50%); min-height: 48px; padding: 0 22px; border-radius: 999px; border: 2px solid rgba(255,255,255,.9); background: #ff4fd8; color: #fff; font-weight: 700; font-size: 16px; box-shadow: 0 4px 16px rgba(43,33,64,.35); white-space: nowrap; touch-action: manipulation; }
+#partyOut { pointer-events: auto; position: absolute; left: 50%; top: max(12px, env(safe-area-inset-top)); transform: translateX(-50%); min-height: 40px; padding: 0 18px; border-radius: 999px; border: 2px solid rgba(255,255,255,.9); background: rgba(43,33,64,.8); color: #fff; font-weight: 700; font-size: 14px; touch-action: manipulation; }
+#use[hidden], #partyOut[hidden] { display: none; }
+/* On a phone the party room stacks Back to the lobby, the hint and the use button down the top-left corner. */
+#hud.coarse #partyOut { left: max(12px, env(safe-area-inset-left)); top: max(12px, env(safe-area-inset-top)); transform: none; }
+#hud.coarse.party #hint { top: max(64px, calc(env(safe-area-inset-top) + 52px)); }
+#hud.coarse #use { bottom: auto; top: max(126px, calc(env(safe-area-inset-top) + 114px)); left: max(12px, env(safe-area-inset-left)); transform: none; }
+/* Text chat: bottom left above the hint on a Mac, above the stick on a phone. Closed, only fresh lines show. */
+#chat { position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: max(110px, calc(env(safe-area-inset-bottom) + 96px)); width: min(340px, calc(100vw - 24px)); display: flex; flex-direction: column; align-items: flex-start; gap: 6px; pointer-events: none; z-index: 5; }
+#chat[hidden], #chatForm[hidden] { display: none; }
+#chatLog { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; max-height: min(34vh, 260px); overflow: hidden; width: 100%; }
+#chatLog li { max-width: 100%; padding: 4px 10px; border-radius: 12px; background: rgba(43,33,64,.72); color: #fff; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
+#chatLog li.old { display: none; }
+#chatLog b { margin-right: 6px; }
+#chatOpen { pointer-events: auto; display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 2px solid rgba(255,255,255,.85); background: rgba(43,33,64,.78); color: #fff; font: 700 14px/1 system-ui, -apple-system, sans-serif; cursor: pointer; touch-action: manipulation; }
+#chatOpen kbd { font: 600 11px ui-monospace, monospace; opacity: .85; }
+#chatOpen[aria-expanded="true"] { background: var(--sea); }
+#chat.open { pointer-events: auto; padding: 10px; border-radius: 16px; background: #fff; box-shadow: 0 8px 24px rgba(43,33,64,.3); }
+#chat.open #chatLog { overflow-y: auto; pointer-events: auto; }
+#chat.open #chatLog li { padding: 2px 0; background: none; color: var(--ink); }
+#chat.open #chatLog:empty::before { content: "No messages yet - say hello"; color: #6f6590; font-size: 13px; }
+#chatForm { display: flex; gap: 6px; width: 100%; }
+#chatInput { flex: 1; min-width: 0; padding: 9px 12px; font-size: 16px; border: 2px solid #e3dcf2; border-radius: 12px; color: var(--ink); -webkit-user-select: auto; user-select: auto; }
+#chatInput:focus { outline: none; border-color: var(--sea); }
+#chatForm button { padding: 0 14px; border: 0; border-radius: 12px; background: var(--coral); color: #fff; font: 700 14px system-ui, -apple-system, sans-serif; cursor: pointer; touch-action: manipulation; }
+/* On a phone the Chat button sits above the stick; open, the box moves to the top so the keyboard cannot cover it. */
+/* The width keeps a line clear of the arena's Dance button, which sits 124 px from the right edge. */
+#chat.coarse { bottom: max(200px, calc(env(safe-area-inset-bottom) + 184px)); width: min(260px, calc(100vw - 214px)); }
+#chat.coarse #chatOpen kbd { display: none; }
+#chat.coarse.open { top: max(12px, env(safe-area-inset-top)); bottom: auto; right: max(12px, env(safe-area-inset-right)); width: auto; flex-direction: column-reverse; }
+#chat.coarse.open #chatLog { max-height: 28vh; }
+#chat.open #chatOpen { display: none; }
+/* Closed on a phone, only the newest line shows, in two lines at most, so it stays below the robots. */
+#chat.coarse:not(.open) #chatLog li:not(:last-child) { display: none; }
+#chat.coarse:not(.open) #chatLog li { font-size: 12px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+#chat.coarse:not(.open) #chatLog li.old { display: none; }
+
+/* Draw it: the pad fills most of the screen at the board's 16:9 shape, with the word and tools around it. */
+#drawPad { position: fixed; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); background: rgba(43,33,64,.92); touch-action: none; }
+#drawPad[hidden] { display: none; }
+#drawTop { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+#drawWord { padding: 8px 16px; border-radius: 999px; background: #ffe14f; color: var(--ink); font-weight: 800; font-size: 18px; }
+#drawTop button { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 2px solid rgba(255,255,255,.9); background: rgba(43,33,64,.85); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; touch-action: manipulation; }
+#drawTop #drawDone { background: #ff4fd8; }
+#drawCanvas { width: min(94vw, calc((100vh - 140px) * 16 / 9)); aspect-ratio: 16 / 9; height: auto; border-radius: 12px; background: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.35); cursor: crosshair; touch-action: none; }
+#drawColors { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+#drawColors button { width: 38px; height: 38px; border-radius: 50%; border: 3px solid rgba(255,255,255,.9); padding: 0; cursor: pointer; touch-action: manipulation; }
+#drawColors button:last-child { width: auto; padding: 0 12px; border-radius: 999px; color: var(--ink); font-weight: 700; font-size: 13px; }
+#drawColors button[aria-pressed="true"] { border-color: var(--sea); transform: scale(1.15); }
+#hud.drawing #actions, #hud.drawing #use, #hud.drawing #hint, #hud.drawing #partyOut { visibility: hidden; }
+/* On the bull: how far the rider is tipping, red at the ends where they fall, and how long they have lasted. */
+#balance { position: absolute; left: 50%; top: max(64px, calc(env(safe-area-inset-top) + 52px)); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 999px; background: rgba(43,33,64,.8); color: #fff; font: 700 15px system-ui, sans-serif; }
+#balance[hidden] { display: none; }
+#balanceBar { position: relative; width: min(52vw, 320px); height: 14px; border-radius: 999px; background: linear-gradient(90deg, #ff3b5c 0 10%, #ffb21f 22%, #1fae5b 40% 60%, #ffb21f 78%, #ff3b5c 90% 100%); }
+#balanceDot { position: absolute; top: 50%; left: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+#balanceTime { min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
+#hud.coarse #balance { top: auto; bottom: max(206px, calc(env(safe-area-inset-bottom) + 192px)); }
+#hud.coarse #balanceBar { width: 48vw; }

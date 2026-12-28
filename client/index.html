@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#ffb84d" />
+    <title>Lolilob</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="scene" aria-label="3D lobby"></canvas>
+
+    <form id="join" class="card">
+      <h1>Lolilob</h1>
+      <p>Walk around, play and meet people. No account needed.</p>
+      <label for="name">Your name</label>
+      <input id="name" name="name" maxlength="16" autocomplete="nickname" placeholder="e.g. Dana" required />
+      <fieldset>
+        <legend>Pick a colour</legend>
+        <div id="swatches"></div>
+      </fieldset>
+      <fieldset id="look">
+        <legend>Pick a hair style</legend>
+        <canvas id="preview" aria-label="Your robot with the picked colour and hair"></canvas>
+        <div id="hairs"></div>
+      </fieldset>
+      <button type="submit">Enter the lobby</button>
+      <button id="makeLink" type="button">Create a separate lobby link</button>
+      <small>Share this page’s address with others in your lobby. A separate link creates a separate room. Photos: Wikimedia Commons, free licenses (credits under each photo). Robot: Tom&aacute;s Laulh&eacute;, CC0.</small>
+    </form>
+
+    <div id="hud" hidden>
+      <div id="roster" aria-live="polite"></div>
+      <div id="hint"></div>
+      <div id="status" hidden></div>
+      <div id="fps" aria-hidden="true"></div>
+      <div id="actions" hidden>
+        <button id="wave" type="button">Wave hello<kbd>F</kbd></button>
+        <button id="jump" type="button">Jump<kbd>Space</kbd></button>
+        <button id="dance" type="button">Dance<kbd>G</kbd></button>
+      </div>
+      <div id="voice" hidden>
+        <button id="mic" type="button" aria-pressed="false">Mic off<kbd>M</kbd></button>
+        <button id="sound" type="button" aria-pressed="true">Sound on</button>
+      </div>
+      <div id="placePill" aria-live="polite" hidden></div>
+      <button id="enter" type="button" hidden></button>
+      <button id="down" type="button" hidden>Ride down</button>
+      <button id="use" type="button" hidden></button>
+      <button id="partyOut" type="button" hidden>Back to the lobby</button>
+      <div id="balance" hidden aria-hidden="true"><div id="balanceBar"><i id="balanceDot"></i></div><span id="balanceTime">0.0 s</span></div>
+    </div>
+    <div id="room" hidden>
+      <div id="roomTitle"></div>
+      <div id="roomCredit"></div>
+      <div id="roomHint"></div>
+      <nav id="roomSites" aria-label="Famous sites"></nav>
+      <button id="exit" type="button">Exit room</button>
+      <button id="roomDance" class="dance" type="button">Dance<kbd>G</kbd></button>
+    </div>
+    <section id="chat" aria-label="Chat" hidden>
+      <ol id="chatLog" aria-live="polite"></ol>
+      <form id="chatForm" hidden>
+        <input id="chatInput" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="Say something to everyone" aria-label="Chat message" />
+        <button type="submit">Send</button>
+      </form>
+      <button id="chatOpen" type="button" aria-expanded="false">Chat<kbd>T</kbd></button>
+    </section>
+    <div id="drawPad" hidden>
+      <div id="drawTop">
+        <span id="drawWord"></span>
+        <button id="drawNew" type="button">New word</button>
+        <button id="drawClear" type="button">Clear</button>
+        <button id="drawDone" type="button">Done</button>
+      </div>
+      <canvas id="drawCanvas" width="1024" height="576" aria-label="Drawing pad"></canvas>
+      <div id="drawColors" aria-label="Colours"></div>
+    </div>
+    <div id="ride" aria-live="polite" hidden></div>
+    <div id="splash" aria-hidden="true"></div>
+    <div id="toast" hidden></div>
+    <div id="stick" hidden><div id="knob"></div></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
